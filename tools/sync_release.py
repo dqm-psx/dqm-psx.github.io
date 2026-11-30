@@ -106,7 +106,7 @@ def public_record(release, current, fetch_asset):
     version = release_version(release)
     tag = release['tag_name']
     if tuple(map(int, version.split('.'))) > LAST_LEGACY_VERSION:
-        raise ValueError('New releases need release.json with both editions and complete feature FAQ entries')
+        raise ValueError('New releases need release.json with both editions and complete feature metadata')
 
     stem = f'DQM1-2-English-{tag}'
     filenames = (stem + '.zip', stem + '-public.zip')

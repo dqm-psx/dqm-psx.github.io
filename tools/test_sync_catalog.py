@@ -66,16 +66,16 @@ class CatalogSyncTests(unittest.TestCase):
             self.assertIn(edition['downloadUrl'], self.page.read_text())
         self.assertIn('already uses', sync_release.sync(self.root, self.fetcher(release, responses)))
 
-    def test_missing_catalog_or_explanation_holds_the_update(self):
+    def test_missing_catalog_or_malformed_explanation_holds_the_update(self):
         release, responses = public_release(self.record, self.packages)
         before = self.manifest.read_bytes(), self.page.read_bytes()
         release['assets'] = [a for a in release['assets'] if a['name'] != 'release.json']
         with self.assertRaisesRegex(ValueError, 'lost release.json'):
             sync_release.sync(self.root, self.fetcher(release, responses))
         incomplete = deepcopy(self.record)
-        incomplete['faq'].pop()
+        incomplete['faq'][0]['features'] = ['unknown-feature']
         release, responses = public_release(incomplete, self.packages)
-        with self.assertRaisesRegex(ValueError, 'Missing FAQ'):
+        with self.assertRaisesRegex(ValueError, 'unknown feature'):
             sync_release.sync(self.root, self.fetcher(release, responses))
         self.assertEqual((self.manifest.read_bytes(), self.page.read_bytes()), before)
 
@@ -104,13 +104,18 @@ class CatalogSyncTests(unittest.TestCase):
             if asset['name'].endswith('.zip'):
                 self.assertNotIn(asset['browser_download_url'], fetched)
 
-    def test_latest_without_website_faq_preserves_current_download_and_page(self):
+    def test_latest_without_website_faq_updates_download_and_preserves_reviewed_copy(self):
         newer, packages = fixtures.sample_catalog('1.0.75')
+        newer['faq'] = []
         release, responses = public_release(newer, packages)
-        before = self.manifest.read_bytes(), self.page.read_bytes()
-        with self.assertRaisesRegex(ValueError, 'v1.0.75 has not been prepared'):
-            sync_release.sync(self.root, self.fetcher(release, responses))
-        self.assertEqual((self.manifest.read_bytes(), self.page.read_bytes()), before)
+        faq = self.root / 'data/feature-faq.json'
+        before = faq.read_bytes()
+        sync_release.sync(self.root, self.fetcher(release, responses))
+        self.assertEqual(json.loads(self.manifest.read_text())['releases'][0]['version'], '1.0.75')
+        for edition in newer['editions']:
+            self.assertIn(edition['file'], self.page.read_text())
+        self.assertIn('Hold <strong>R1</strong>', self.page.read_text())
+        self.assertEqual(faq.read_bytes(), before)
 
     def test_draft_or_prerelease_cannot_become_homepage_latest(self):
         release, responses = public_release(self.record, self.packages)

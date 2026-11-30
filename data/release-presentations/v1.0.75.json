@@ -1,0 +1,47 @@
+{
+  "version": "1.0.75",
+  "highlights": [
+    "Hidden Gate: explore the restored dungeon and face Darkdrium. Can you find its hidden entrance?",
+    "Fonts & settings: choose separate dialogue, menu, and battle fonts in the new Tactics → Enhanced menu.",
+    {
+      "text": "New quality of life features:",
+      "items": [
+        "Auto battle & battle speed: use L1 for auto battle and R1 to switch between two chosen speeds, up to 16×.",
+        "Inventory & storage: sort items by Type or Name, use the improved bank storage menu, and complete a short quest to unlock portable storage.",
+        "Quick Items: assign carried items to L2 and R2 for easy use while exploring."
+      ]
+    },
+    "Postgame Arena improvements: GreatLog gains class replays and Survival. In both DQM1 and DQM2, postgame arenas gain completion stars, and Survival gains more varied teams, win counters, saved personal bests, and improved music and crowd audio.",
+    "Tiny Medal rewards: all three adventures gain the same expanded, repeatable prize list.",
+    {
+      "text": "Restored content improvements:",
+      "items": [
+        "Traveling Colosseum: Restored field sprites for enemy master and monster team, as well as audience NPCs.",
+        "Restored wild encounters on maze and sliding floors."
+      ]
+    },
+    "Battle text improvements (both editions): proportional spacing, better line wrapping, and message display time based on length. A button press can skip the wait.",
+    "Accessory display: equipped accessories now appear on Terry’s monster status pages.",
+    "Milly’s Coatol: replaced Infernos with Explodet to address a suspected original-game oversight. Applied in the Enhanced version only.",
+    "Revised various monster and item names.",
+    "Various memory optimizations."
+  ],
+  "faqLinks": {
+    "Hidden Gate": "hidden-gate",
+    "Fonts & settings": "font-choice",
+    "New quality of life features": "quality-of-life-features",
+    "Auto battle": "auto-battle",
+    "battle speed": "battle-speed",
+    "Inventory & storage": "quality-of-life-features",
+    "portable storage": "stashphire",
+    "Quick Items": "quick-items",
+    "Postgame Arena improvements": "greattree-arena",
+    "Survival": "survival-arena",
+    "Tiny Medal rewards": "shared-medal-exchange",
+    "Restored content improvements": "restored-content",
+    "Traveling Colosseum": "traveling-colosseum",
+    "maze": "maze-floors",
+    "sliding floors": "sliding-floors",
+    "Milly’s Coatol": "milly-coatl-fix"
+  }
+}

@@ -2,10 +2,37 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import re
 
 import release_catalog as catalog
 
 RELATIVE_PATH = Path('data/feature-faq.json')
+SCREENSHOT_PATH = re.compile(r'assets/(?:[A-Za-z0-9][A-Za-z0-9._-]*/)*[A-Za-z0-9][A-Za-z0-9._-]*\.(?:png|jpg|jpeg|webp|gif|avif)')
+
+
+def validate_screenshots(screenshots, root=None):
+    """Keep images outside answer HTML, with local raster assets and plain text."""
+    catalog.require(isinstance(screenshots, list), 'FAQ screenshots must be an array')
+    for shot in screenshots:
+        required = {'src', 'alt', 'caption', 'width', 'height'}
+        catalog.require(isinstance(shot, dict) and set(shot) in (required, required | {'font', 'role'}),
+                        'FAQ screenshot needs src, alt, caption, width and height')
+        if 'font' in shot:
+            catalog.require(shot['font'] in ('onion', 'green-onion', 'red-onion')
+                            and shot['role'] in ('dialogue', 'menu', 'battle'),
+                            'FAQ font screenshot needs a supported font and text role')
+        catalog.require(isinstance(shot['src'], str) and SCREENSHOT_PATH.fullmatch(shot['src']),
+                        'FAQ screenshot must use a normalized local assets image path')
+        catalog.require(catalog.text(shot['alt']) and catalog.text(shot['caption']),
+                        'FAQ screenshot needs nonempty alt text and caption')
+        catalog.require(all(type(shot[key]) is int and shot[key] > 0 for key in ('width', 'height')),
+                        'FAQ screenshot dimensions must be positive integers')
+        if root is not None:
+            assets = (Path(root) / 'assets').resolve()
+            path = (Path(root) / shot['src']).resolve()
+            catalog.require(path.is_relative_to(assets) and path.is_file(),
+                            'FAQ screenshot asset is missing or outside assets: ' + shot['src'])
+    return screenshots
 
 
 def validate_document(data):
@@ -19,15 +46,17 @@ def validate_document(data):
                         'Invalid website FAQ release version')
         versions.append(version)
         answers = release.get('faq')
-        catalog.require(isinstance(answers, list) and answers
+        catalog.require(isinstance(answers, list)
                         and all(isinstance(answer, dict) for answer in answers),
-                        'Website FAQ release needs explanations')
+                        'Website FAQ must be an array of explanations')
         catalog.identifiers([answer.get('id') for answer in answers], 'Website FAQ anchors')
         for answer in answers:
             catalog.require(answer.get('section') in catalog.SECTIONS
                             and catalog.text(answer.get('question')), 'Incomplete website FAQ question')
             catalog.require(isinstance(answer.get('answerHtml'), str), 'Website FAQ answerHtml is missing')
             catalog.AnswerHTML(answer['answerHtml'])
+            if 'screenshots' in answer:
+                validate_screenshots(answer['screenshots'])
             # Shared fixes can ship in every build without a selectable feature ID.
             catalog.identifiers(answer.get('features'), 'Website FAQ features')
     catalog.require(len(versions) == len(set(versions)), 'Duplicate website FAQ release version')
@@ -37,20 +66,21 @@ def validate_document(data):
 def load(root):
     path = Path(root) / RELATIVE_PATH
     if not path.is_file():
-        raise ValueError('Website feature FAQ is missing; prepare and review it before importing the release')
+        return {'schemaVersion': 1, 'releases': []}
     return validate_document(json.loads(path.read_text(encoding='utf-8')))
 
 
 def apply(releases, root):
-    """Return metadata with website-owned prose; never import or write release prose."""
+    """Return releases with chosen website revisions; never import release prose."""
     versions = {record['version']: record for record in load(root)['releases']}
     result = []
     for release in releases:
         if release.get('schemaVersion') != 2:
             continue
+        catalog.validate_catalog(release)
         version = release['version']
-        catalog.require(version in versions,
-                        f'Website FAQ for v{version} has not been prepared; preview and review it before publication')
+        if version not in versions:
+            continue
         record = deepcopy(release)
         record['faq'] = deepcopy(versions[version]['faq'])
         catalog.validate_catalog(record)
@@ -59,7 +89,7 @@ def apply(releases, root):
 
 
 def proposed_document(record, current):
-    """Seed a new website revision without overwriting existing edited explanations."""
+    """Carry reviewed choices forward and report source proposals separately."""
     catalog.validate_catalog(record)
     validate_document(current)
     target = next((row for row in current['releases'] if row['version'] == record['version']), None)
@@ -67,36 +97,31 @@ def proposed_document(record, current):
              if tuple(map(int, row['version'].split('.'))) < tuple(map(int, record['version'].split('.')))]
     previous = max(prior, key=lambda row: tuple(map(int, row['version'].split('.')))) if prior else None
     baseline = target or previous
-    incoming = {answer['id']: answer for answer in record['faq']}
     available = {feature['id'] for feature in record['features']}
-    answers = []
-    added = []
-    suggestions = []
-    for old in baseline['faq'] if baseline else []:
-        proposal = incoming.pop(old['id'], None)
-        answer = deepcopy(old)
-        # Feature references are build facts. Updating them explicitly allows a
-        # new feature to extend an existing answer without replacing its prose.
-        answer['features'] = list(dict.fromkeys(
-            [feature for feature in old['features'] if feature in available]
-            + (proposal['features'] if proposal else [])))
-        if (proposal is not None and old != proposal) or answer != old:
-            suggestions.append(old['id'])
-        if answer['features'] or not old['features']:
-            answers.append(answer)
-    for proposal in incoming.values():
-        answers.append(deepcopy(proposal))
-        added.append(proposal['id'])
+    answers = deepcopy(baseline['faq'] if baseline else record['faq'])
+    retired = []
+    if target is None:
+        # A new revision can only refer to features in its release. Never alter
+        # an existing revision, including its deliberate deletions or mappings.
+        for answer in answers:
+            removed = [feature for feature in answer['features'] if feature not in available]
+            if removed:
+                retired.append({'id': answer['id'], 'features': removed})
+                answer['features'] = [feature for feature in answer['features'] if feature in available]
+    chosen = {answer['id']: answer for answer in answers}
+    proposals = [deepcopy(answer) for answer in record['faq']
+                 if baseline is None or chosen.get(answer['id']) != answer]
     candidate = deepcopy(record)
     candidate['faq'] = answers
     catalog.validate_catalog(candidate)
     updated = deepcopy(current)
     if target is None:
         updated['releases'].append({'version': record['version'], 'faq': answers})
-    else:
-        next(row for row in updated['releases'] if row['version'] == record['version'])['faq'] = answers
     validate_document(updated)
-    return updated, {'version': record['version'], 'added': added, 'suggestions': suggestions}
+    return updated, {'version': record['version'],
+                     'added': [answer['id'] for answer in proposals if baseline is None or answer['id'] not in chosen],
+                     'suggestions': [answer['id'] for answer in proposals if baseline is not None and answer['id'] in chosen],
+                     'proposals': proposals, 'retiredReferences': retired}
 
 
 def prepare(record, root):

@@ -19,6 +19,7 @@ import zipfile
 
 import release_catalog as catalog
 import website_faq
+import website_highlights
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = re.compile(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}')
@@ -106,12 +107,13 @@ def download_attributes(release):
     return f'href="{escape(target, quote=True)}"{download_attribute}'
 
 
-def download_card(release, attributes):
+def download_card(release, attributes, *, links=None, faq_ids=()):
     version, _ = package_identity(release)
     notes = release.get('notes')
     if not isinstance(notes, list) or not notes or not all(isinstance(n, str) and n.strip() for n in notes):
         raise ValueError('The latest release needs a nonempty list of release notes')
-    items = ''.join(f'<li>{escape(note)}</li>' for note in notes)
+    items = ''.join(f'<li>{website_highlights.render_text(note, links or {}, faq_ids)}</li>'
+                    for note in notes)
     release_link = (f'<p><a href="https://github.com/dqm-psx/patch/releases/tag/v{version}">'
                     'View release on GitHub</a></p>' if 'downloadUrl' in release else '')
     return f'''          <h2 id="patch-title">Download &amp; installation</h2>
@@ -150,9 +152,10 @@ def edition_picker(release, element_id):
             + ''.join(options) + '</select></div>')
 
 
-def edition_card(release, edition):
+def edition_card(release, edition, *, links=None, faq_ids=()):
     version = release['version']
-    notes = ''.join(f'<li>{escape(note)}</li>' for note in release['notes'])
+    notes = ''.join(f'<li>{website_highlights.render_text(note, links or {}, faq_ids)}</li>'
+                    for note in release['notes'])
     release_link = (f'<p><a href="{release["releaseUrl"]}">View release on GitHub</a></p>'
                     if 'releaseUrl' in release else '')
     return f'''          <h2 id="patch-title">Download &amp; installation</h2>
@@ -179,20 +182,17 @@ def editions_faq(release):
 
 
 def released_answers(releases, root=ROOT):
-    """Keep released answers available even when Latest intentionally rolls back."""
+    """Use the newest reviewed published snapshot, including deliberate omissions."""
     published = [release for release in releases if release.get('schemaVersion') == 2]
     released = website_faq.apply(published, root) if published else []
-    # Backports can be published later than a higher version. Their older
-    # answers must not replace the newer documentation when Latest rolls back.
-    released.sort(key=lambda release: tuple(map(int, release['version'].split('.'))))
-    answers = {}
-    features = {}
-    for release in released:
-        features.update({feature['id']: feature for feature in release['features']})
-        for answer in release['faq']:
-            answers[answer['id']] = answer
+    if not released:
+        return []
+    # A rollback or a release without a new FAQ keeps the last reviewed copy.
+    # Merging historical answers would resurrect questions the editor deleted.
+    selected = max(released, key=lambda release: tuple(map(int, release['version'].split('.'))))
+    features = {feature['id']: feature for feature in selected['features']}
     result = []
-    for answer in answers.values():
+    for answer in selected['faq']:
         introduced = {features[feature]['introduced'] for feature in answer['features']}
         since = next(iter(introduced)) if len(introduced) == 1 and None not in introduced else None
         result.append({**answer, 'since': since})
@@ -200,7 +200,12 @@ def released_answers(releases, root=ROOT):
 
 
 def feature_faq(releases, root=ROOT):
-    answers = released_answers(releases, root)
+    return render_faq_answers(released_answers(releases, root), root=root)
+
+
+def render_faq_answers(answers, *, root=ROOT, open_ids=()):
+    """Render validated website answers for either published or draft copy."""
+    open_ids = set(open_ids)
     sections = []
     for key, (anchor, title) in catalog.SECTIONS.items():
         entries = [answer for answer in answers if answer['section'] == key]
@@ -208,12 +213,29 @@ def feature_faq(releases, root=ROOT):
             continue
         details = ''
         for answer in entries:
-            since = answer['since']
+            since = answer.get('since')
             availability = (f'<p class="faq-availability">Available since v{since}.</p>'
                             if since and f'v{since}' not in answer['answerHtml'] else '')
-            details += f'''          <details id="{answer['id']}">
+            screenshots = website_faq.validate_screenshots(answer.get('screenshots', []), root)
+            figures = ''.join(
+                '<figure class="faq-screenshot"'
+                + (f' data-font="{shot["font"]}" data-font-role="{shot["role"]}"' if 'font' in shot else '')
+                + f'><a href="{escape(shot["src"], quote=True)}" '
+                f'aria-label="{escape("View full-size: " + shot["alt"], quote=True)}">'
+                f'<img src="{escape(shot["src"], quote=True)}" '
+                f'alt="{escape(shot["alt"], quote=True)}" loading="lazy" '
+                f'width="{shot["width"]}" height="{shot["height"]}"></a>'
+                f'<figcaption>{escape(shot["caption"])}</figcaption></figure>'
+                for shot in screenshots)
+            font_pairs = {(shot.get('role'), shot.get('font')) for shot in screenshots}
+            expected_pairs = {(role, font) for role in ('dialogue', 'menu', 'battle')
+                              for font in ('onion', 'green-onion', 'red-onion')}
+            font_preview = ' data-font-preview' if len(screenshots) == 9 and font_pairs == expected_pairs else ''
+            images = f'<div class="faq-screenshots"{font_preview}>{figures}</div>' if figures else ''
+            opened = ' open' if answer['id'] in open_ids else ''
+            details += f'''          <details id="{answer['id']}"{opened}>
             <summary>{escape(answer['question'])}</summary>
-            <div class="faq-answer">{answer['answerHtml']}{availability}</div>
+            <div class="faq-answer">{answer['answerHtml']}{availability}{images}</div>
           </details>
 '''
         sections.append(f'''        <section id="{anchor}" class="faq-group" aria-labelledby="{anchor}-title">
@@ -224,7 +246,11 @@ def feature_faq(releases, root=ROOT):
 
 
 def feature_faq_navigation(releases, root=ROOT):
-    present = {answer['section'] for answer in released_answers(releases, root)}
+    return render_faq_navigation(released_answers(releases, root))
+
+
+def render_faq_navigation(answers):
+    present = {answer['section'] for answer in answers}
     return ''.join(f'              <a href="#{anchor}">{title}</a>\n'
                    for section, (anchor, title) in catalog.SECTIONS.items() if section in present)
 
@@ -367,13 +393,16 @@ def rendered_page(root, manifest):
         except ValueError as error:
             raise ValueError(f'{release["file"]}: {error}') from error
     current = releases[0]
+    answers = released_answers(releases, root)
+    faq_ids = {answer['id'] for answer in answers}
+    links = website_highlights.load_links(root, current['version'])
     credits, ai_credits = contributor_items(names, aliases, ai_names)
     page = root / 'index.html'
     source = page.read_text(encoding='utf-8')
     if current.get('schemaVersion') == 2:
         edition = next(item for item in current['editions'] if item['id'] == current['defaultEdition'])
         attributes = edition_attributes(current, edition)
-        card = edition_card(current, edition)
+        card = edition_card(current, edition, links=links, faq_ids=faq_ids)
         hero_link = (f'            {edition_picker(current, "hero-edition")}\n'
                      f'            <a id="download" class="button button-gold" data-edition-download {attributes}>'
                      f'Download v{current["version"]} · {edition["bytes"] / 1_000_000:.2f} MB</a>\n')
@@ -384,15 +413,15 @@ def rendered_page(root, manifest):
         source = replace_block(source, EDITIONS_START, EDITIONS_END, editions_faq(current), 10)
     else:
         attributes = download_attributes(current)
-        card = download_card(current, attributes)
+        card = download_card(current, attributes, links=links, faq_ids=faq_ids)
         hero_link = (f'            <a id="download" class="button button-gold" {attributes}>'
                      f'Download v{current["version"]} · {current["bytes"] / 1_000_000:.2f} MB</a>\n')
         install_link = f'                <a {attributes}>Download</a>\n'
         if EDITIONS_START in source:
             source = replace_block(source, EDITIONS_START, EDITIONS_END, '', 10)
     if any(release.get('schemaVersion') == 2 for release in releases):
-        source = replace_block(source, FAQ_START, FAQ_END, feature_faq(releases, root), 8)
-        source = replace_block(source, FAQ_NAV_START, FAQ_NAV_END, feature_faq_navigation(releases, root), 14)
+        source = replace_block(source, FAQ_START, FAQ_END, render_faq_answers(answers, root=root), 8)
+        source = replace_block(source, FAQ_NAV_START, FAQ_NAV_END, render_faq_navigation(answers), 14)
     updated = replace_block(source, HERO_START, HERO_END, hero_link, 12)
     updated = replace_block(updated, INSTALL_START, INSTALL_END, install_link, 16)
     updated = replace_block(updated, START, END, card, 10)

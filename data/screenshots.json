@@ -8,6 +8,51 @@
       "credit": "3xad"
     },
     {
+      "src": "assets/screenshots/enhanced-field-status.png",
+      "alt": "Terry’s field menu is open in a grassy clearing. Sura, Onion, and Sky each have HP and MP bars showing current and maximum values.",
+      "caption": "Enhanced: your party at a glance"
+    },
+    {
+      "src": "assets/screenshots/enhanced-jewel-bag.png",
+      "alt": "Terry and his monsters visit the bank. Jewel Bag says it is hungry and could really go for some Sirloin.",
+      "caption": "Enhanced: someone’s hungry for Sirloin"
+    },
+    {
+      "src": "assets/screenshots/enhanced-quick-items.png",
+      "alt": "The inventory is sorted by Name. ChimWing is selected and assigned to L2, while ArmorWater is assigned to R2. ChimWing’s description says it returns the party to GreatTree instantly.",
+      "caption": "Enhanced: Quick Items, ready to go"
+    },
+    {
+      "src": "assets/screenshots/enhanced-orc-conversation.png",
+      "alt": "Terry and his monsters are in the Arena. The dialogue reads, “Where do I put this? It’s an Orc-ward question!”",
+      "caption": "Enhanced: an Orc-ward conversation"
+    },
+    {
+      "src": "assets/screenshots/enhanced-field-healing.png",
+      "alt": "Healall is selected for Onion in the field Skills menu. Its description shows a 7 MP cost and says it fully restores one ally’s HP. The party’s HP and MP remain visible below.",
+      "caption": "Enhanced: healing in the field"
+    },
+    {
+      "src": "assets/screenshots/enhanced-battle-status.png",
+      "alt": "Three enemies face the party in a stone chamber. The message reads, “Spiky Boy A takes 54 damage!” Sura, Onion, and Sky’s HP and MP bars appear across the top.",
+      "caption": "Enhanced: every hit counts"
+    },
+    {
+      "src": "assets/screenshots/translation-only-battle.png",
+      "alt": "Gasgon, MadGopher, and Slabbit appear on a grassy battlefield. Three messages announce their arrival, while Sura, Onion, and Sky’s HP, MP, and levels are displayed above.",
+      "caption": "Translation only: a new encounter"
+    },
+    {
+      "src": "assets/screenshots/translation-only-field-healing.png",
+      "alt": "Healus is selected for Onion in the field Skills menu. Its description shows an 18 MP cost and says it restores 90 or more HP to all allies.",
+      "caption": "Translation only: healing in the field"
+    },
+    {
+      "src": "assets/screenshots/translation-only-field-menu.png",
+      "alt": "Terry and his monsters stand on a grassy hillside with the field menu open. The compact party panel lists Sura, Onion, and Sky’s numeric HP, MP, and levels.",
+      "caption": "Translation only: out exploring"
+    },
+    {
       "src": "assets/screenshots/balk-travelers-gate.png",
       "alt": "A blue gate swirls at the end of a stone corridor. Terry faces it with three monsters lined up behind him.",
       "caption": "Through the Travelers’ Gates",

@@ -2,17 +2,13 @@
   {
     "file": "darkdrium-chamber.png",
     "description": "Darkdrium boss chamber, with no entrance or route clues.",
-    "sourceFile": "build/pr180-review/hidden-live-boss-intro-0.png",
-    "sourceCommit": "2508d2d04ead86ca83843d9863dae007de45c062",
     "width": 640,
     "height": 480,
     "sha256": "86bfd6523d8c1c7db15fb4ddff4434df166cf71fa970cecf4de7b7a0307f576e"
   },
   {
     "file": "traveling-colosseum.png",
-    "description": "Current PR180 traveling Colosseum team presentation.",
-    "sourceFile": "build/pr180-review/pr180-colosseum-final-round1-preview.png",
-    "sourceCommit": "2508d2d04ead86ca83843d9863dae007de45c062",
+    "description": "Opposing master and monster team in the traveling Colosseum.",
     "width": 640,
     "height": 480,
     "sha256": "0d493e270cf4328fbdce636795144e08e6f534d811eb6f73880b1f7d12a2be9a"
@@ -20,7 +16,6 @@
   {
     "file": "font-dialogue-onion.png",
     "description": "Arena attendant greeting Terry in the Onion dialogue font.",
-    "sourceFile": "codex-clipboard-6df38f94-45e6-4613-9a6b-a5b20a6c37f4.png",
     "width": 1920,
     "height": 1080,
     "sha256": "7c239986d9fbe4afcfe8617ea0cb7c2a42ed472783f22736a36f41d80b7e7d24"
@@ -28,7 +23,6 @@
   {
     "file": "font-dialogue-green-onion.png",
     "description": "Arena attendant greeting Terry in the Green Onion dialogue font.",
-    "sourceFile": "codex-clipboard-a601ff37-7bc1-4009-92b9-cd0356112d37.png",
     "width": 1920,
     "height": 1080,
     "sha256": "537927d6f54de3b612bba64e6b6d613f863f23b00d56dca0a7cf9a87c2a32748"
@@ -36,7 +30,6 @@
   {
     "file": "font-dialogue-red-onion.png",
     "description": "Arena attendant greeting Terry in the Red Onion dialogue font.",
-    "sourceFile": "codex-clipboard-3ae75219-7846-47e3-8210-6ced0d127aab.png",
     "width": 1920,
     "height": 1080,
     "sha256": "360375a6383c509d3bcebe3b62a0ee7af53f2f2f02bccd10e74a3b3da75a4a40"
@@ -44,7 +37,6 @@
   {
     "file": "font-menu-onion.png",
     "description": "Field menu and party names and stats in the Onion menu font.",
-    "sourceFile": "codex-clipboard-df4b61cd-3ad6-4284-9017-60451b2b4a3e.png",
     "width": 1920,
     "height": 1080,
     "sha256": "61691ebdf486f62e29075214fff3aa0f35dd5c7f9b1ad5074a82df38f15cd7dc"
@@ -52,7 +44,6 @@
   {
     "file": "font-menu-green-onion.png",
     "description": "Field menu and party names and stats in the Green Onion menu font.",
-    "sourceFile": "codex-clipboard-19ac8b7a-c399-4064-bf81-4d86fbf5bc51.png",
     "width": 1920,
     "height": 1080,
     "sha256": "30c61ba6e93809f02124c51bbe9c8e0991e03d5929c578db318d6cf06878e8ee"
@@ -60,7 +51,6 @@
   {
     "file": "font-menu-red-onion.png",
     "description": "Field menu and party names and stats in the Red Onion menu font.",
-    "sourceFile": "codex-clipboard-6698712a-9f9c-4daf-8cc3-4264a8f730a1.png",
     "width": 1920,
     "height": 1080,
     "sha256": "dafd43f9c7a32cca20f2082a50c8886480f6ee8672486c431819cb3d36589323"
@@ -68,8 +58,6 @@
   {
     "file": "font-battle-onion.png",
     "description": "Three-monster party in the Arena with the Onion battle font.",
-    "sourceFile": "build/pr180-v75-fonts-clean/battle-dark/battle-onion.png",
-    "sourceCommit": "2508d2d04ead86ca83843d9863dae007de45c062",
     "sourceBinSha256": "f52bc12a1fd5c3579ca1b0d8b4f49839d412b37118d91d99a87a092cc6395e6c",
     "width": 640,
     "height": 480,
@@ -78,8 +66,6 @@
   {
     "file": "font-battle-green-onion.png",
     "description": "Three-monster party in the Arena with the Green Onion battle font.",
-    "sourceFile": "build/pr180-v75-fonts-clean/battle-dark/battle-green-onion.png",
-    "sourceCommit": "2508d2d04ead86ca83843d9863dae007de45c062",
     "sourceBinSha256": "f52bc12a1fd5c3579ca1b0d8b4f49839d412b37118d91d99a87a092cc6395e6c",
     "width": 640,
     "height": 480,
@@ -88,8 +74,6 @@
   {
     "file": "font-battle-red-onion.png",
     "description": "Three-monster party in the Arena with the Red Onion battle font.",
-    "sourceFile": "build/pr180-v75-fonts-clean/battle-dark/battle-red-onion.png",
-    "sourceCommit": "2508d2d04ead86ca83843d9863dae007de45c062",
     "sourceBinSha256": "f52bc12a1fd5c3579ca1b0d8b4f49839d412b37118d91d99a87a092cc6395e6c",
     "width": 640,
     "height": 480,

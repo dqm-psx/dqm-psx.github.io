@@ -18,8 +18,10 @@ def prepare(release_dir, root=update_release.ROOT, report_file=None):
         report_file.parent.mkdir(parents=True, exist_ok=True)
         update_release.atomic_write(report_file, json.dumps(report, ensure_ascii=False, indent=2) + '\n')
     print('Website FAQ draft: ' + str(root / website_faq.RELATIVE_PATH))
-    print('New answers: ' + (', '.join(report['added']) or 'none'))
+    print('New answer proposals: ' + (', '.join(report['added']) or 'none'))
     print('Source suggestions to review: ' + (', '.join(report['suggestions']) or 'none'))
+    if not report_file:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
     return report
 
 

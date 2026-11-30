@@ -1,4 +1,4 @@
-"""Check edition identity, complete feature documentation, and stable FAQ behavior."""
+"""Check edition identity, optional feature documentation, and stable FAQ behavior."""
 from copy import deepcopy
 import hashlib
 from io import BytesIO
@@ -112,16 +112,83 @@ class ReleaseCatalogTests(unittest.TestCase):
         self.assertIn('<a href="#faq-fixes">Original game bug fixes</a>', html)
         updater.update(self.root, check=True)
 
-    def test_missing_explanation_or_edition_holds_entire_update(self):
+    def test_omitting_minor_feature_or_all_faq_does_not_block_downloads(self):
+        record, assets = sample_catalog()
+        for answers in (record['faq'][:1], []):
+            with self.subTest(answers=answers):
+                record['faq'] = answers
+                self.write_release(record, assets)
+                updater.update(self.root)
+                html = self.page.read_text()
+                self.assertIn('Translation only', html)
+                self.assertNotIn('id="original-game-fix"', html)
+                self.assertEqual('id="movement-settings"' in html, bool(answers))
+                for edition in record['editions']:
+                    self.assertIn(edition['file'], html)
+
+    def test_release_notes_use_only_current_website_links_and_rendered_answers(self):
+        record, assets = sample_catalog()
+        record['notes'] = ['Movement & original fix. No FAQ needed.']
+        self.write_release(record, assets)
+        directory = self.root / 'data/release-presentations'
+        directory.mkdir()
+        (directory / 'v1.0.74.json').write_text(json.dumps({
+            'version': '1.0.74', 'highlights': ['Preview prose must not replace package notes.'],
+            'faqLinks': {'Movement': 'movement-settings', 'original fix': 'original-game-fix'},
+        }))
+        (directory / 'v1.0.75.json').write_text(json.dumps({
+            'version': '1.0.75', 'highlights': ['Future draft.'],
+            'faqLinks': {'No FAQ needed': 'movement-settings'},
+        }))
+        before = {path.name: path.read_bytes() for path in (self.root / 'downloads').iterdir()}
+        for answers in (record['faq'][:1], []):
+            record['faq'] = answers
+            self.write_website_faq(record)
+            updater.update(self.root)
+            html = self.page.read_text(encoding='utf-8')
+            notes = html.split('<details id="release-notes"', 1)[1].split('</details>', 1)[0]
+            self.assertEqual('<a href="#movement-settings">Movement</a>' in notes, bool(answers))
+            self.assertIn(' &amp; original fix. No FAQ needed.', notes)
+            self.assertNotIn('href="#original-game-fix"', notes)
+            self.assertNotIn('>No FAQ needed</a>', notes)
+            self.assertNotIn('Preview prose', html)
+            updater.update(self.root, check=True)
+        self.assertEqual(before, {path.name: path.read_bytes() for path in (self.root / 'downloads').iterdir()})
+
+    def test_missing_edition_holds_entire_update(self):
         record, assets = sample_catalog()
         before = self.page.read_bytes()
-        for remove in ('faq', 'editions'):
-            incomplete = deepcopy(record)
-            incomplete[remove].pop()
-            self.write_release(incomplete, assets)
-            with self.assertRaises(ValueError):
-                updater.update(self.root)
-            self.assertEqual(self.page.read_bytes(), before)
+        record['editions'].pop()
+        self.write_release(record, assets)
+        with self.assertRaises(ValueError):
+            updater.update(self.root)
+        self.assertEqual(self.page.read_bytes(), before)
+
+    def test_text_improvements_and_optional_translation_only_marks(self):
+        record, _ = sample_catalog()
+        # Older published catalogs omit the mark; new catalogs may classify
+        # translation text independently from their recorded edition choices.
+        catalog.validate_catalog(record)
+        record['features'][1]['category'] = 'text-improvement'
+        record['features'][1]['translationOnly'] = True
+        record['features'][0]['translationOnly'] = False
+        record['faq'][1]['section'] = 'text-improvements'
+        catalog.validate_catalog(record)
+        html = updater.render_faq_answers(record['faq'])
+        self.assertIn('Text improvements', html)
+        self.assertIn('id="faq-text"', html)
+        for invalid in (0, 1, 'true', None):
+            with self.subTest(invalid=invalid):
+                record['features'][1]['translationOnly'] = invalid
+                with self.assertRaisesRegex(ValueError, 'Translation only mark'):
+                    catalog.validate_catalog(record)
+
+    def test_unknown_faq_feature_is_still_rejected(self):
+        record, _ = sample_catalog()
+        record['faq'] = record['faq'][:1]
+        record['faq'][0]['features'].append('unknown-feature')
+        with self.assertRaisesRegex(ValueError, 'unknown feature'):
+            catalog.validate_catalog(record)
 
     def test_dependency_and_build_choices_must_agree(self):
         record, _ = sample_catalog()

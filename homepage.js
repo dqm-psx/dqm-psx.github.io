@@ -1,5 +1,59 @@
 "use strict";
 
+// Keep the bulk FAQ action in sync with individual questions and linked answers.
+(() => {
+  const faq = document.getElementById("faq");
+  const button = document.getElementById("faq-toggle");
+  if (!faq || !button) return;
+  const questions = Array.from(faq.querySelectorAll(".faq-group > details"));
+  if (!questions.length) return;
+  const allOpen = () => questions.every(question => question.open);
+  function updateLabel() {
+    button.textContent = allOpen() ? "Collapse all" : "Expand all";
+  }
+  button.setAttribute("aria-controls", questions.map(question => question.id).join(" "));
+  button.addEventListener("click", () => {
+    const open = !allOpen();
+    questions.forEach(question => { question.open = open; });
+    updateLabel();
+  });
+  questions.forEach(question => question.addEventListener("toggle", updateLabel));
+  updateLabel();
+  button.hidden = false;
+})();
+
+// Compare every font in dialogue, menus, and battles at a readable size.
+document.querySelectorAll("[data-font-preview]").forEach(preview => {
+  const figures = Array.from(preview.querySelectorAll("[data-font][data-font-role]"));
+  const controls = document.createElement("div");
+  controls.className = "font-preview-controls";
+  function selector(label, options) {
+    const wrapper = document.createElement("label");
+    wrapper.textContent = label;
+    const select = document.createElement("select");
+    options.forEach(([value, text]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = text;
+      select.append(option);
+    });
+    wrapper.append(select);
+    controls.append(wrapper);
+    return select;
+  }
+  const role = selector("Text type", [["dialogue", "Dialogue"], ["menu", "Menus"], ["battle", "Battle text"]]);
+  const font = selector("Font", [["onion", "Onion"], ["green-onion", "Green Onion"], ["red-onion", "Red Onion"]]);
+  function showSelection() {
+    figures.forEach(figure => {
+      figure.hidden = figure.dataset.fontRole !== role.value || figure.dataset.font !== font.value;
+    });
+  }
+  role.addEventListener("change", showSelection);
+  font.addEventListener("change", showSelection);
+  preview.before(controls);
+  showSelection();
+});
+
 // The download edition changes package details only; the FAQ describes the whole project.
 (() => {
   const selectors = Array.from(document.querySelectorAll("[data-edition-select]"));

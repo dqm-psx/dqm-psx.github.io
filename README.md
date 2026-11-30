@@ -41,7 +41,7 @@ The FAQ follows the project’s Discord FAQ and the release README. It covers tr
 
 ## Screenshot gallery
 
-The reviewed catalog in `data/screenshots.json` includes BalK’s eleven captures, three project images, and 3xad’s title screen, field menu, and restored table conversation. The gallery opens on the in-game title screen. All approved captures are available from the selector. The first image loads from the HTML and its caption and credit remain visible without JavaScript. Visitors can swipe, use the arrows, or start the seven-second slideshow with the play button. The gallery pauses during manual browsing and while offscreen. The animated party sprites have their own motion preference.
+The reviewed catalog in `data/screenshots.json` includes BalK’s eleven captures, three project images, 3xad’s title screen, field menu, and restored table conversation, plus nine new maintainer captures: six from Enhanced and three from Translation only. The new captures retain their original pixels and identify their edition in the caption; selected images also illustrate the HP/MP, Quick Items, and Stashphire FAQ answers. The gallery opens on the in-game title screen. All approved captures are available from the selector. The first image loads from the HTML and its caption and credit remain visible without JavaScript. Visitors can swipe, use the arrows, or start the seven-second slideshow with the play button. The gallery pauses during manual browsing and while offscreen. The animated party sprites have their own motion preference.
 
 The three Reddit captures are cropped to the actual game viewport and encoded as lossless WebP. The source URLs, dimensions, hashes, source-pixel crop rectangles, and output hashes are in `assets/provenance.json`. Other captures retain their original framing. [3xad’s original screenshot post](https://www.reddit.com/r/DragonQuestMonsters/comments/1weqzrc/dragon_quest_monsters_12_psx_english_translation/)
 
@@ -109,7 +109,7 @@ committed files were made with Pillow 12.1.1 and libwebp 1.6.0.
 
 ## Release-driven downloads and FAQ
 
-The source builder prepares both editions and their public release information. Enhanced uses its default full selection. Translation only includes the translation, its required runtime support, and original-game bug fixes. The website displays those recorded selections.
+The source builder prepares both editions and their public release information. Enhanced uses its default full selection. Translation only includes the translation, its required runtime support, and the fixes and text improvements explicitly selected for that edition. The website displays the recorded selections; feature categories do not determine edition membership.
 
 Each new release in [dqm-psx/patch](https://github.com/dqm-psx/patch/releases) contains two edition ZIPs, `release.json`, and `SHA256SUMS.txt`. Each ZIP contains a versioned BPS, matching CUE, README, and `BUILD.json`. The build record identifies the version, edition, source revision, fonts, language, selected features, and output checksum.
 
@@ -123,9 +123,20 @@ python release.py prepare /path/to/original-japanese.bin --version X.Y.Z --notes
 The optional `--readme` supplies an approved release README template and copies it
 into the local draft as `README.txt`. The release directory also contains
 `draft.json` for package notes and edition descriptions, `bundle/` for verified
-assets, `preview/` for the webpage, and generated state. Preparation seeds `data/feature-faq.json` in this website
-checkout and records new answers and source suggestions in
-`website-review.json`. Existing reviewed website wording is preserved.
+assets, `preview/` for the webpage, and generated state. The first preparation,
+when no previous website FAQ revision exists, seeds a prototype from the source
+proposals. Later versions carry forward the previous reviewed selection. Existing
+versions are left unchanged, including rewrites, combined answers, omissions,
+and an intentionally empty FAQ. `website-review.json` contains the full text and
+feature references of new or changed proposals for optional adoption; they do not
+silently become selected website answers. Retired feature references are reported
+when carrying a selection into a new version.
+
+FAQ selection is editorial. Explain what is useful to players: one answer may
+cover several features, minor switches may be omitted, and a revision may use
+`"faq": []`. Every selected answer must still contain valid HTML and refer only
+to known features. Keep factual feature and edition metadata complete regardless
+of how much FAQ prose is selected.
 
 Edit FAQ explanations here in `data/feature-faq.json`, then refresh the local
 preview from the development checkout:
@@ -141,26 +152,73 @@ the game patches remain unchanged. Feature selection or game-code changes requir
 a new build. The draft records README and factual metadata hashes so publication
 can verify that the files still match the reviewed preview.
 
-When the owner gives the go-ahead, the agent publishes that reviewed release with
-`release.py publish` and ships the reviewed FAQ with the website. The publisher
+When the owner authorizes release publication, the agent publishes the reviewed
+release with `release.py publish`. The publisher
 verifies that the local release and website source still match the successful
 preview before uploading the packages and marking the release as GitHub Latest.
-There is no required per-release website PR or remote-main approval step. The
-reviewed website content must be included in the deployed source; if a release
-arrives before that content, synchronization holds the site update until it is
-available.
+Missing new FAQ copy does not hold a valid download update. Public website copy
+changes require the separate approved transfer; a private preview is not permission
+to publish them, enable Pages, or change repository visibility.
 
 Staging a future FAQ revision does not show it on the current page. Only versions
 present in published release metadata contribute answers. The versioned FAQ file
 holds webpage copy, not a second latest-release setting. Once published, FAQ
 corrections are ordinary website edits; published ZIPs remain unchanged.
 
+For a wording and screenshot draft before release packages exist, add a separate
+future revision in `data/feature-faq.json`, preserving the published revision.
+Preview just that FAQ revision with:
+
+```sh
+python tools/preview_faq.py --version 1.0.75 --output /path/to/faq-preview
+python -m http.server 4174 --bind 127.0.0.1 --directory /path/to/faq-preview
+```
+
+Open [the local homepage](http://127.0.0.1:4174/). Answers use their ordinary
+collapsed presentation, without an on-page preview notice. Without additional
+presentation copy, the current published downloads and release notes remain.
+The output retains a hidden `noindex` directive.
+
+To review planned download labels and release highlights together with the
+FAQ, supply a local presentation file:
+
+```sh
+python tools/preview_faq.py --version 1.0.75 --presentation data/release-presentations/v1.0.75.json --output /path/to/faq-preview
+```
+
+The JSON has `version`, matching the selected FAQ version, and `highlights`,
+a nonempty array of authored plain-text notes. Optional `faqLinks` map highlight
+phrases to FAQ fragment IDs; phrases stay plain text when their answer is omitted. A grouped note
+may instead use `{"text": "Group label:", "items": ["First note.", "Second note."]}`
+to display one level of nested bullets. All text is escaped as plain text. The homepage shows
+that version beside Download, Latest patch, and What’s new, with those shared
+notes open for review. Both edition selectors keep the published edition
+descriptions. Download buttons are disabled; no package URL, size, checksum, or
+GitHub release is invented. Package verification is omitted from this local
+presentation because the planned packages do not exist yet.
+
+The tool builds an isolated site with the usual link and asset checks; it does
+not build packages, change the source `index.html` or release metadata, or
+publish anything. Ordinary site rendering continues to hide the future FAQ
+until its release is present.
+
+An answer may include a `screenshots` array. Each entry has `src`, `alt`,
+`caption`, `width`, and `height`. Use a normalized relative raster-image path
+under `assets/`, nonempty plain-text descriptions, and positive integer pixel
+dimensions. The renderer adds accessible, lazy-loaded figures linking to the
+full-size images. Images belong in this structured field; the existing
+`answerHtml` markup rules remain unchanged. Font answers use the `fonts` section,
+which appears after Quality of life.
+
 `release.json` supplies download identities, notes, credits, feature definitions,
-and an initial explanation snapshot for release preparation. Automatic sync uses
-the website's own FAQ wording, never overwrites it from that snapshot, and fails
-when an incoming version lacks reviewed website coverage. The FAQ covers all
-released project features regardless of the visitor's selected edition.
-Published answers remain available when GitHub Latest returns to an older release.
+and initial explanation proposals for release preparation. Automatic sync uses
+only the website's chosen wording and never imports proposals from that snapshot.
+A release without its own website revision updates the verified downloads while
+keeping the newest reviewed published FAQ. An explicit empty revision clears the
+feature FAQ. The newest reviewed published revision is a complete selection;
+deleted answers are not restored from older revisions. This also preserves the
+newest reviewed copy when GitHub Latest returns to an older release. Selected
+answers are shared across the visitor's edition choices.
 
 Preparation and refresh perform no remote writes. None of the commands enables
 Pages or changes repository visibility.
@@ -169,9 +227,9 @@ The website follows GitHub's **Latest** stable release, including deliberate rol
 
 Automatic import requires publicly downloadable release assets. Use the prepared-bundle preview below to review unpublished releases locally; a GitHub draft never becomes the public download.
 
-The **Sync patch release** workflow checks every six hours and supports a manual run from Actions. The build also accepts a `patch-release` repository dispatch. The distribution repository can send that notification immediately when its `WEBSITE_DISPATCH_TOKEN` secret is configured with permission to dispatch to this website repository. The scheduled check provides automatic updates when the notification is unavailable. That secret is an optional launch setup step.
+The **Sync patch release** workflow checks every six hours and supports a manual run from Actions. Its build also accepts a `patch-release` repository dispatch. The distribution repository can send that notification immediately when its `WEBSITE_DISPATCH_TOKEN` secret is configured with permission to dispatch to the public website repository. The scheduled check provides automatic updates when the notification is unavailable.
 
-Automatic synchronization combines published release information with the website-owned FAQ. It does not require a release-update PR. It verifies the current ZIPs, their hashes, CUE filenames, BPS headers, build records, and complete feature explanations before producing an artifact. Historical catalog hashes are verified against GitHub so their FAQ entries can be retained. Failure stops deployment and reports the missing or invalid information in Actions. Each successful run provides a `homepage-preview` artifact.
+Public synchronization combines published release information with the chosen website FAQ. It does not require a release-update PR or an explanation for every feature. It verifies the current ZIPs, their hashes, CUE filenames, BPS headers, build records, edition selections, and any supplied FAQ HTML and feature references before producing an artifact. Historical catalog hashes are verified against GitHub so reviewed revisions can remain available. Invalid metadata, content, or packages stop deployment and leave the existing live site unchanged. Each successful public run provides a `homepage-preview` artifact.
 
 Deployment uses the existing Pages configuration. Ordinary website code changes can use PR previews independently of release preparation.
 
@@ -188,7 +246,7 @@ python tools/sync_release.py
 python tools/update_release.py --check
 ```
 
-For a bundle prepared outside the normal release command, explicitly stage and review its FAQ before creating the isolated preview:
+For a bundle prepared outside the normal release command, optionally stage FAQ proposals, then create the isolated preview:
 
 ```sh
 python tools/prepare_website_release.py --release-dir /path/to/release-bundle

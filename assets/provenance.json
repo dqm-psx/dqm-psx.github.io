@@ -968,5 +968,113 @@
     "sourceFile": "slime-still.png",
     "processing": "Trim transparent padding from the existing Slime sprite, scale with nearest-neighbor filtering and center on a navy square.",
     "recipe": "artwork/build_cover.py"
+  },
+  {
+    "file": "screenshots/enhanced-field-status.png",
+    "description": "Terry’s field menu is open in a grassy clearing. Sura, Onion, and Sky each have HP and MP bars showing current and maximum values.",
+    "width": 320,
+    "height": 240,
+    "bytes": 50823,
+    "sha256": "4dbe7169e68ba84d2220f58263d7c24a6e3102893ed89c47b0ce22d6dcb88ea4",
+    "sourceFile": "ドラゴンクエストモンスターズ１・２　星降りの勇者と牧場の仲間たち 2026-11-29-23-44-52.png",
+    "source": "Provided by the project maintainer for the homepage gallery.",
+    "edition": "enhanced",
+    "processing": "Original PNG copied without pixel or framing changes."
+  },
+  {
+    "file": "screenshots/enhanced-jewel-bag.png",
+    "description": "Terry and his monsters visit the bank. Jewel Bag says it is hungry and could really go for some Sirloin.",
+    "width": 320,
+    "height": 240,
+    "bytes": 43368,
+    "sha256": "918f12c9831743b642bc01cace91e8614b22f47fb3631689c5df9d7e94ee4b2d",
+    "sourceFile": "ドラゴンクエストモンスターズ１・２　星降りの勇者と牧場の仲間たち 2026-11-29-23-45-36.png",
+    "source": "Provided by the project maintainer for the homepage gallery.",
+    "edition": "enhanced",
+    "processing": "Original PNG copied without pixel or framing changes."
+  },
+  {
+    "file": "screenshots/enhanced-quick-items.png",
+    "description": "The inventory is sorted by Name. ChimWing is selected and assigned to L2, while ArmorWater is assigned to R2. ChimWing’s description says it returns the party to GreatTree instantly.",
+    "width": 320,
+    "height": 240,
+    "bytes": 32916,
+    "sha256": "77ce759d37993cb5f127ab69ae4984837088ced1df72a6a98b1c52e91042a87d",
+    "sourceFile": "ドラゴンクエストモンスターズ１・２　星降りの勇者と牧場の仲間たち 2026-11-29-23-47-18.png",
+    "source": "Provided by the project maintainer for the homepage gallery.",
+    "edition": "enhanced",
+    "processing": "Original PNG copied without pixel or framing changes."
+  },
+  {
+    "file": "screenshots/enhanced-orc-conversation.png",
+    "description": "Terry and his monsters are in the Arena. The dialogue reads, “Where do I put this? It’s an Orc-ward question!”",
+    "width": 320,
+    "height": 240,
+    "bytes": 48867,
+    "sha256": "468472aa2454abd23b063a983c1ac146937f382f4c9731e6d210b68d16a7b237",
+    "sourceFile": "ドラゴンクエストモンスターズ１・２　星降りの勇者と牧場の仲間たち 2026-11-29-23-56-21.png",
+    "source": "Provided by the project maintainer for the homepage gallery.",
+    "edition": "enhanced",
+    "processing": "Original PNG copied without pixel or framing changes."
+  },
+  {
+    "file": "screenshots/enhanced-field-healing.png",
+    "description": "Healall is selected for Onion in the field Skills menu. Its description shows a 7 MP cost and says it fully restores one ally’s HP. The party’s HP and MP remain visible below.",
+    "width": 320,
+    "height": 240,
+    "bytes": 46077,
+    "sha256": "dc76e05d06bcd4d9a8d90850b75360eca9a4fc86b938cf087180e65ef604b275",
+    "sourceFile": "ドラゴンクエストモンスターズ１・２　星降りの勇者と牧場の仲間たち 2026-11-29-23-56-35.png",
+    "source": "Provided by the project maintainer for the homepage gallery.",
+    "edition": "enhanced",
+    "processing": "Original PNG copied without pixel or framing changes."
+  },
+  {
+    "file": "screenshots/enhanced-battle-status.png",
+    "description": "Three enemies face the party in a stone chamber. The message reads, “Spiky Boy A takes 54 damage!” Sura, Onion, and Sky’s HP and MP bars appear across the top.",
+    "width": 320,
+    "height": 240,
+    "bytes": 71350,
+    "sha256": "fa93fd98dfeec662d9f45c7c0715183395fb7234521c69277397269ef9ba5c55",
+    "sourceFile": "ドラゴンクエストモンスターズ１・２　星降りの勇者と牧場の仲間たち 2026-11-29-23-48-57.png",
+    "source": "Provided by the project maintainer for the homepage gallery.",
+    "edition": "enhanced",
+    "processing": "Original PNG copied without pixel or framing changes."
+  },
+  {
+    "file": "screenshots/translation-only-battle.png",
+    "description": "Gasgon, MadGopher, and Slabbit appear on a grassy battlefield. Three messages announce their arrival, while Sura, Onion, and Sky’s HP, MP, and levels are displayed above.",
+    "width": 958,
+    "height": 962,
+    "bytes": 79897,
+    "sha256": "70afe087cca9c69e105eae4047c2a51dfde7ab016ef2bac5a80ef87a9f1d9897",
+    "sourceFile": "codex-clipboard-187934e5-4df8-4e79-ae97-6d8507a48cfa.png",
+    "source": "Provided by the project maintainer for the homepage gallery.",
+    "edition": "translation-only",
+    "processing": "Original PNG copied without pixel or framing changes."
+  },
+  {
+    "file": "screenshots/translation-only-field-healing.png",
+    "description": "Healus is selected for Onion in the field Skills menu. Its description shows an 18 MP cost and says it restores 90 or more HP to all allies.",
+    "width": 320,
+    "height": 240,
+    "bytes": 37412,
+    "sha256": "b544c9a680d5f99ada083a93f1c1de1d3a3e232d95c3739635450d89cdb5f6a9",
+    "sourceFile": "ドラゴンクエストモンスターズ１・２　星降りの勇者と牧場の仲間たち 2026-11-29-23-59-44.png",
+    "source": "Provided by the project maintainer for the homepage gallery.",
+    "edition": "translation-only",
+    "processing": "Original PNG copied without pixel or framing changes."
+  },
+  {
+    "file": "screenshots/translation-only-field-menu.png",
+    "description": "Terry and his monsters stand on a grassy hillside with the field menu open. The compact party panel lists Sura, Onion, and Sky’s numeric HP, MP, and levels.",
+    "width": 320,
+    "height": 240,
+    "bytes": 52516,
+    "sha256": "4e7737b64ca37b49a9398ec9cf8c50a7e7bedd8e07be437e9d9f142baa12da63",
+    "sourceFile": "ドラゴンクエストモンスターズ１・２　星降りの勇者と牧場の仲間たち 2026-11-29-23-59-54.png",
+    "source": "Provided by the project maintainer for the homepage gallery.",
+    "edition": "translation-only",
+    "processing": "Original PNG copied without pixel or framing changes."
   }
 ]

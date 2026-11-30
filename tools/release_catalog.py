@@ -21,10 +21,12 @@ EDITION_NAMES = {'enhanced': 'Enhanced', 'translation-only': 'Translation only'}
 SECTIONS = {
     'restored-content': ('faq-content', 'Restored content'),
     'quality-of-life': ('faq-quality', 'Quality of life'),
+    'fonts': ('faq-fonts', 'Fonts'),
     'additional-content': ('faq-additions', 'Additional content'),
     'bug-fixes': ('faq-fixes', 'Original game bug fixes'),
+    'text-improvements': ('faq-text', 'Text improvements'),
 }
-CATEGORIES = {'restored-content', 'quality-of-life', 'additional-content', 'bug-fix'}
+CATEGORIES = {'restored-content', 'quality-of-life', 'additional-content', 'bug-fix', 'text-improvement'}
 UPSTREAM = 'https://github.com/dqm-psx/patch'
 
 
@@ -116,24 +118,23 @@ def validate_catalog(record):
     all_ids = identifiers([f.get('id') for f in features], 'Features')
     for feature in features:
         require(text(feature.get('name')) and feature.get('category') in CATEGORIES, 'Incomplete feature information')
+        if 'translationOnly' in feature:
+            require(type(feature['translationOnly']) is bool, 'Invalid Translation only mark')
         requires = identifiers(feature.get('requires'), 'Feature dependencies')
         require(requires <= all_ids and feature['id'] not in requires, 'Unknown or self-referencing feature dependency')
         introduced = feature.get('introduced')
         require(introduced is None or (isinstance(introduced, str) and VERSION.fullmatch(introduced)),
                 'Invalid feature introduction version')
     faq = record.get('faq')
-    require(isinstance(faq, list) and faq and all(isinstance(answer, dict) for answer in faq),
-            'Release catalog needs FAQ explanations')
+    require(isinstance(faq, list) and all(isinstance(answer, dict) for answer in faq),
+            'Release catalog FAQ must be an array of explanations')
     identifiers([answer.get('id') for answer in faq], 'FAQ anchors')
-    explained = set()
     for answer in faq:
         require(answer.get('section') in SECTIONS and text(answer.get('question')), 'Incomplete FAQ question')
         require(isinstance(answer.get('answerHtml'), str), 'FAQ answerHtml is missing')
         AnswerHTML(answer['answerHtml'])
         covered = identifiers(answer.get('features'), 'FAQ features')
         require(covered <= all_ids, 'FAQ references an unknown feature')
-        explained.update(covered)
-    require(explained == all_ids, 'Missing FAQ explanations for: ' + ', '.join(sorted(all_ids - explained)))
     editions = record.get('editions')
     require(isinstance(editions, list) and len(editions) == 2 and all(isinstance(e, dict) for e in editions),
             'Both release editions must be present')

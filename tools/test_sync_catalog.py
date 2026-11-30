@@ -79,6 +79,31 @@ class CatalogSyncTests(unittest.TestCase):
             sync_release.sync(self.root, self.fetcher(release, responses))
         self.assertEqual((self.manifest.read_bytes(), self.page.read_bytes()), before)
 
+    def test_source_faq_proposals_stay_out_of_the_public_manifest(self):
+        proposed = deepcopy(self.record)
+        proposed['faq'][0]['answerHtml'] = '<p>Unreviewed source-only explanation.</p>'
+        release, responses = public_release(proposed, self.packages)
+        website_faq = self.root / 'data/feature-faq.json'
+        reviewed = website_faq.read_bytes()
+        sync_release.sync(self.root, self.fetcher(release, responses), include_history=True)
+
+        current = json.loads(self.manifest.read_text())['releases'][0]
+        self.assertEqual(current['faq'], [])
+        self.assertNotIn('Unreviewed source-only', self.manifest.read_text())
+        self.assertNotIn('Unreviewed source-only', self.page.read_text())
+        self.assertEqual(website_faq.read_bytes(), reviewed)
+        for field in ('features', 'sourceImage', 'notes', 'contributors', 'defaultEdition'):
+            self.assertEqual(current[field], proposed[field])
+        for actual, original in zip(current['editions'], proposed['editions']):
+            self.assertEqual({key: value for key, value in actual.items() if key != 'downloadUrl'},
+                             original)
+            self.assertEqual(actual['downloadUrl'],
+                             sync_release.asset_for(release, original['file'])['browser_download_url'])
+        metadata = sync_release.asset_for(release, 'release.json')
+        self.assertEqual(current['metadataSha256'], hashlib.sha256(
+            responses[metadata['browser_download_url']]).hexdigest())
+        self.assertEqual(json.loads(responses[metadata['browser_download_url']]), proposed)
+
     def test_latest_rollback_recovers_newer_faq_from_public_history(self):
         latest, latest_responses = public_release(self.record, self.packages)
         newer, newer_packages = fixtures.sample_catalog('1.0.75')

@@ -84,6 +84,10 @@ def public_catalog(release, fetch_asset, *, verify_packages=True):
         edition['downloadUrl'] = asset['browser_download_url']
         if verify_packages:
             release_catalog.validate_edition_package(record, edition, verified_asset(asset, fetch_asset))
+    # Authenticate the original catalog and packages before dropping editorial
+    # proposals. Only the website-owned FAQ supplies public explanations; source
+    # suggestions may contain details deliberately omitted from reviewed copy.
+    record['faq'] = []
     return record
 
 

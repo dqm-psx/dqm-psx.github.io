@@ -112,7 +112,7 @@ window.DqmScreenshots = [
   {
     "src": "assets/screenshots/balk-cave-encounter.png",
     "alt": "Terry faces a green monster with a blade in a cave lined with eggs. The monster says, “What have you done...?! Unforgivable... Utterly unforgivable!”",
-    "caption": "Warning: May require warcrimes",
+    "caption": "A tense encounter in the cave",
     "credit": "BalK"
   },
   {
